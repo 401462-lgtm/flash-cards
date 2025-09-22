@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServeSafe Flashcards</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h2 {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        li:hover {
+            background-color: #e0e0e0;
+        }
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        #next {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        #next:hover {
+            background-color: #0056b3;
+        }
+        @media (max-width: 600px) {
+            #card {
+                padding: 15px;
+            }
+            h2 {
+                font-size: 1em;
+            }
+            li {
+                padding: 8px;
+            }
+            #next {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="card">
+        <h2 id="question"></h2>
+        <ul id="options"></ul>
+        <div id="feedback"></div>
+        <button id="next" style="display: none;">Next</button>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "What is the minimum internal temperature for poultry?", options: ["145°F", "155°F", "165°F", "175°F"], correct: 2 },
+            { question: "What is the minimum internal temperature for ground beef?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What temperature must hot-held TCS food be held at?", options: ["125°F", "135°F", "145°F", "155°F"], correct: 1 },
+            { question: "What is the maximum temperature for cold-held TCS food?", options: ["41°F", "45°F", "50°F", "55°F"], correct: 0 },
+            { question: "How long to cool food from 135°F to 70°F?", options: ["1 hour", "2 hours", "4 hours", "6 hours"], correct: 1 },
+            { question: "How long to cool from 70°F to 41°F?", options: ["2 hours", "4 hours", "6 hours", "8 hours"], correct: 1 },
+            { question: "What is the receiving temperature for cold TCS food?", options: ["32°F or lower", "41°F or lower", "45°F or lower", "50°F or lower"], correct: 1 },
+            { question: "What is the receiving temperature for shell eggs?", options: ["41°F", "45°F", "50°F", "55°F"], correct: 1 },
+            { question: "What is the minimum temperature for reheating TCS food for hot holding?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 3 },
+            { question: "What is the minimum temperature for steaks/chops of pork, beef, veal, and lamb?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 1 },
+            { question: "How long must roasts of pork, beef, veal, and lamb be held at 145°F?", options: ["15 seconds", "17 seconds", "4 minutes", "112 minutes"], correct: 2 },
+            { question: "What is the minimum temperature for fruit, vegetables, grains, and legumes that will be hot-held?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 0 },
+            { question: "What is the minimum internal temperature for ground seafood?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for injected meat?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for shell eggs that will be hot-held for service?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for stuffing made with fish, meat, or poultry?", options: ["145°F", "155°F", "165°F", "175°F"], correct: 2 },
+            { question: "What is the minimum internal temperature for dishes that include previously cooked TCS ingredients?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 3 },
+            { question: "What is the minimum internal temperature for ratites, such as ostrich and emu?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for mechanically tenderized meat?", options: ["145°F", "155°F", "165°F", "135°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for commercially raised game?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 1 },
+            { question: "What is the minimum internal temperature for shell eggs that will be served immediately?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 1 },
+            { question: "How often should the temperature of held food be checked?", options: ["Every 2 hours", "Every 4 hours", "Every 6 hours", "Every 8 hours"], correct: 1 },
+            { question: "What is the total maximum time allowed for cooling TCS food from 135°F to 41°F?", options: ["4 hours", "6 hours", "8 hours", "10 hours"], correct: 1 },
+            { question: "What is the maximum air temperature for receiving live shellfish?", options: ["41°F", "45°F", "50°F", "55°F"], correct: 1 },
+            { question: "What is the maximum internal temperature for live shellfish upon receiving?", options: ["No greater than 45°F", "No greater than 50°F", "No greater than 55°F", "No greater than 41°F"], correct: 1 },
+            { question: "To what temperature must live shellfish be cooled after receiving, and within how long?", options: ["41°F within 4 hours", "41°F within 2 hours", "45°F within 4 hours", "32°F within 6 hours"], correct: 0 },
+            { question: "What is the receiving temperature for milk?", options: ["41°F", "45°F", "50°F", "55°F"], correct: 1 },
+            { question: "To what temperature must milk be cooled after receiving, and within how long?", options: ["41°F within 4 hours", "41°F within 2 hours", "45°F within 4 hours", "32°F within 6 hours"], correct: 0 },
+            { question: "What is the receiving temperature for hot TCS food?", options: ["135°F or higher", "145°F or higher", "155°F or higher", "165°F or higher"], correct: 0 },
+            { question: "What should frozen food be like upon receiving?", options: ["Frozen solid with no fluids or large ice crystals", "41°F or lower", "Soft to the touch", "Partially thawed"], correct: 0 },
+            { question: "At what temperature should food be thawed in the refrigerator?", options: ["41°F or lower", "45°F", "50°F", "Room temperature"], correct: 0 },
+            { question: "What is the maximum water temperature for thawing under running water?", options: ["70°F or lower", "75°F", "80°F", "Hot water"], correct: 0 },
+            { question: "What must be done with food thawed in a microwave?", options: ["Cook it immediately", "Hold at 41°F", "Refreeze", "Cool to 41°F"], correct: 0 },
+            { question: "When is thawing as part of the cooking process acceptable?", options: ["For all foods", "Only for small items", "Never", "Only if it reaches the minimum internal temperature"], correct: 3 },
+            { question: "What is the maximum time cold food can be held without temperature control if it starts at 41°F and never exceeds 70°F?", options: ["4 hours", "6 hours", "2 hours", "8 hours"], correct: 1 },
+            { question: "What is the maximum time hot RTE TCS food can be held without temperature control?", options: ["4 hours", "6 hours", "2 hours", "Unlimited if above 135°F"], correct: 0 },
+            { question: "How long must a roast be held at 130°F as an alternate cooking temperature?", options: ["112 minutes", "4 minutes", "15 seconds", "17 seconds"], correct: 0 },
+            { question: "What is the temperature danger zone?", options: ["41°F to 135°F", "32°F to 145°F", "0°F to 212°F", "70°F to 125°F"], correct: 0 },
+            { question: "In what temperature range do pathogens grow most rapidly?", options: ["70°F to 125°F", "41°F to 135°F", "32°F to 70°F", "135°F to 165°F"], correct: 0 },
+            { question: "What is the minimum temperature to reheat commercially processed TCS food for hot holding?", options: ["135°F", "145°F", "155°F", "165°F"], correct: 0 },
+            { question: "How often should temperatures be checked for food in holding?", options: ["Every 1 hour", "Every 2 hours", "Every 4 hours", "Every 6 hours"], correct: 2 },
+            { question: "What should be done with held food if it has been more than 4 hours without a temperature check?", options: ["Throw it out", "Reheat it", "Cool it", "Continue holding"], correct: 0 },
+            { question: "Which food item has been associated with Salmonella Typhi?", options: ["Beverages", "Produce", "Shellfish from contaminated water", "Undercooked ground beef"], correct: 2 },
+            { question: "Which foods are commonly linked with nontyphoidal Salmonella?", options: ["Poultry and eggs", "Ground beef", "Deli meats", "Fried rice"], correct: 0 },
+            { question: "Which foods are commonly linked with Shiga toxin-producing E. coli?", options: ["Ground beef and contaminated produce", "Poultry", "Dairy", "Shellfish"], correct: 0 },
+            { question: "Which foods are commonly linked with Shigella spp.?", options: ["Salads containing TCS food and contaminated produce", "Canned goods", "Baked potatoes", "Meat gravies"], correct: 0 },
+            { question: "Which foods are commonly linked with Hepatitis A?", options: ["Ready-to-eat food and shellfish", "Ground beef", "Fried rice", "Unpasteurized dairy"], correct: 0 },
+            { question: "Which foods are commonly linked with Norovirus?", options: ["Ready-to-eat food and shellfish", "Poultry", "Produce", "Meat stews"], correct: 0 },
+            { question: "Which foods are commonly linked with Listeria monocytogenes?", options: ["Deli meats, soft cheeses, unpasteurized dairy", "Fried rice", "Gravies", "Seafood"], correct: 0 },
+            { question: "Which foods are commonly linked with Bacillus cereus (diarrhea illness)?", options: ["Cooked vegetables, meat products, milk", "Shellfish", "Eggs", "Produce"], correct: 0 },
+            { question: "Which foods are commonly linked with Clostridium perfringens?", options: ["Meat, poultry, stews, gravies", "Dairy", "Rice dishes", "Seafood"], correct: 0 },
+            { question: "Which foods are commonly linked with Clostridium botulinum?", options: ["Improperly canned food, ROP food, baked potatoes", "Poultry", "Produce", "Dairy"], correct: 0 },
+            { question: "How can cross-contamination be prevented during storage?", options: ["Store raw poultry below ready-to-eat food", "Store on the same shelf", "Store chemicals with food", "Store raw above cooked"], correct: 0 },
+            { question: "When must food handlers wash their hands?", options: ["After handling raw meat", "Before starting work", "After using the restroom", "All of the above"], correct: 3 },
+            { question: "What should be done with a food handler who has jaundice?", options: ["Exclude from the operation", "Allow to work", "Restrict to non-food duties", "Require a doctor's note"], correct: 0 },
+            { question: "What is the correct storage order from top to bottom in a cooler?", options: ["Ready-to-eat, seafood, whole cuts of beef/pork, ground meat, poultry", "Poultry on top", "Random order", "Alphabetical"], correct: 0 },
+            { question: "How far off the floor should food be stored?", options: ["6 inches", "2 inches", "4 inches", "12 inches"], correct: 0 },
+            { question: "What does FIFO stand for in food storage?", options: ["First In, First Out", "First In, Last Out", "Food Inspection Organization", "Fast Inventory Order"], correct: 0 },
+            { question: "When should gloves be changed?", options: ["When torn", "After 4 hours of continuous use", "When switching from raw to RTE food", "All of the above"], correct: 3 },
+            { question: "What is the difference between cleaning and sanitizing?", options: ["Cleaning removes dirt; sanitizing reduces pathogens to safe levels", "They are the same", "Cleaning uses chemicals; sanitizing uses heat", "Sanitizing removes dirt; cleaning reduces pathogens"], correct: 0 }
+        ];
+
+        let remaining = [];
+        let currentIndex = -1;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function nextCard() {
+            if (remaining.length === 0) {
+                remaining = Array.from({length: questions.length}, (_, i) => i);
+                shuffle(remaining);
+            }
+            currentIndex = remaining.pop();
+            displayCard(currentIndex);
+        }
+
+        function displayCard(idx) {
+            document.getElementById('question').innerText = questions[idx].question;
+            const optionsList = document.getElementById('options');
+            optionsList.innerHTML = '';
+            questions[idx].options.forEach((opt, i) => {
+                const li = document.createElement('li');
+                li.innerText = opt;
+                li.onclick = () => checkAnswer(i, idx);
+                optionsList.appendChild(li);
+            });
+            document.getElementById('feedback').innerHTML = '';
+            document.getElementById('next').style.display = 'none';
+        }
+
+        function checkAnswer(selected, idx) {
+            const correct = questions[idx].correct;
+            const lis = document.querySelectorAll('#options li');
+            lis.forEach((li, i) => {
+                if (i === correct) {
+                    li.style.backgroundColor = 'green';
+                    li.style.color = 'white';
+                } else if (i === selected) {
+                    li.style.backgroundColor = 'red';
+                    li.style.color = 'white';
+                }
+                li.onclick = null; // Disable further clicks
+            });
+            const feedback = document.getElementById('feedback');
+            if (selected === correct) {
+                feedback.innerText = 'Correct!';
+                feedback.style.color = 'green';
+            } else {
+                feedback.innerText = `Wrong! The correct answer is ${questions[idx].options[correct]}.`;
+                feedback.style.color = 'red';
+            }
+            document.getElementById('next').style.display = 'block';
+        }
+
+        document.getElementById('next').onclick = nextCard;
+        nextCard(); // Start the flashcards
+    </script>
+</body>
+</html>
